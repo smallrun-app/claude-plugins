@@ -9,7 +9,7 @@
   },
   "homepage": "https://www.smallrun.app",
   "keywords": ["deploy", "hosting", "web apps", "internal tools"],
-  "icon": "./assets/icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://www.smallrun.app/docs/agents/",
   "supportUrl": "https://www.smallrun.app/contact/",
   "privacyPolicyUrl": "https://www.smallrun.app/privacy/",
