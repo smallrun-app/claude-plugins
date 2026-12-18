@@ -54,8 +54,9 @@ conversation, so you can change them and deploy again.
 - `share` sends each person an invite email. Invite a person only when the
   user asks for it.
 - No tool takes a secret's value, so it never passes through this
-  conversation. Refer to a secret in the manifest as `${secrets.NAME}` and
-  ask the user to enter its value in the SmallRun console, on the app's
+  conversation. Refer to a secret in the manifest by its name: the word
+  `secrets`, a dot and the name, inside curly braces after a dollar sign.
+  Ask the user to enter its value in the SmallRun console, on the app's
   Secrets page. Then deploy again. Do not ask the user to paste a secret
   into the chat, and do not put one in the app's files.
 - Every error has a stable `code`, a `message` and a suggested
@@ -92,7 +93,8 @@ conversation, so you can change them and deploy again.
   password and the app does not need to know who is who.
 - On a public app the headers are present only for a signed-in visitor.
   Treat a request without `X-SmallRun-User-Id` as anonymous. To sign a
-  visitor in, link to the path `/.smallrun/login?next=<path>`.
+  visitor in, link to the path `/.smallrun/login`, with the page to come
+  back to in its `next` query parameter.
 - A public app has no company-only pages. If the user wants internal pages,
   deploy them as a separate private app. Never decide access by the domain
   of an email address.
@@ -106,8 +108,9 @@ conversation, so you can change them and deploy again.
   Redis cache, queue or session store, declare `cache: valkey` and read
   `REDIS_URL`.
 - If the app expects database variables other than `DATABASE_URL`, map them
-  in the manifest's `env:`, for example `DB_PASSWORD: ${database.password}`
-  or `REDIS_PASSWORD: ${cache.password}`.
+  in the manifest's `env:`. A value is written like a secret: the word
+  `database` or `cache`, a dot and the value's name, such as `password`,
+  inside curly braces after a dollar sign.
 - On a paid subscription the app is backed up once a day (its files, a dump
   of its database, its cache) and the last 7 backups are kept. A restore
   loses what the app wrote since the backup: call `restore_backup` only
