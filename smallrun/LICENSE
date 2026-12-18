@@ -1,0 +1,33 @@
+SmallRun Plugin License
+
+Copyright (c) 2026 SmallRun. All rights reserved.
+
+This license covers the files of the SmallRun plugin for Claude (the
+"Plugin"): its manifest, configuration, skill, documentation and icon.
+
+1. Permitted use. You may install the Plugin and use it, unmodified, with
+   Claude and other AI clients, only to connect to and use the SmallRun
+   service at smallrun.app.
+
+2. Restrictions. Except as allowed in section 1, you may not copy, modify,
+   adapt, translate, publish, distribute, sublicense, sell or create
+   derivative works of the Plugin or any part of it, including its skill
+   text, and you may not use the Plugin or any part of it with any service
+   other than SmallRun, without SmallRun's prior written permission.
+
+3. Name and logo. The SmallRun name and logo are SmallRun's marks. This
+   license grants no right to use them, except to show the unmodified
+   Plugin as it is.
+
+4. The service. Your use of the SmallRun service is governed by the
+   SmallRun Terms of Service at https://www.smallrun.app/terms/, not by
+   this license.
+
+5. No warranty. The Plugin is provided "as is", without warranty of any
+   kind. To the extent permitted by law, SmallRun is not liable for any
+   claim, damage or other liability arising from the Plugin or its use.
+
+6. Termination. This license ends automatically if you break its terms.
+   SmallRun may change this license for later versions of the Plugin.
+
+Permission requests: https://www.smallrun.app/contact/

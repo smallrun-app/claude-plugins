@@ -1,0 +1,17 @@
+{
+  "name": "smallrun",
+  "displayName": "SmallRun",
+  "version": "0.1.0",
+  "description": "Deploy the web apps you build with Claude to SmallRun and manage them: logs, rollbacks, who can open them.",
+  "author": {
+    "name": "SmallRun",
+    "url": "https://www.smallrun.app"
+  },
+  "homepage": "https://www.smallrun.app",
+  "keywords": ["deploy", "hosting", "web apps", "internal tools"],
+  "icon": "./assets/icon.png",
+  "documentationUrl": "https://www.smallrun.app/docs/agents/",
+  "supportUrl": "https://www.smallrun.app/contact/",
+  "privacyPolicyUrl": "https://www.smallrun.app/privacy/",
+  "termsOfServiceUrl": "https://www.smallrun.app/terms/"
+}

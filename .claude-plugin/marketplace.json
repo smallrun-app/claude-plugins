@@ -1,0 +1,15 @@
+{
+  "name": "smallrun",
+  "description": "SmallRun's plugin for Claude: deploy and manage the web apps Claude builds.",
+  "owner": {
+    "name": "SmallRun",
+    "url": "https://www.smallrun.app"
+  },
+  "plugins": [
+    {
+      "name": "smallrun",
+      "source": "./smallrun",
+      "description": "Deploy the web apps you build with Claude to SmallRun and manage them: logs, rollbacks, who can open them."
+    }
+  ]
+}

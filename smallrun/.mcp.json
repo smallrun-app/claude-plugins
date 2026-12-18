@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "smallrun": {
+      "type": "http",
+      "url": "https://api.smallrun.app/mcp"
+    }
+  }
+}
