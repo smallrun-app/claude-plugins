@@ -1,7 +1,7 @@
 {
   "name": "smallrun",
   "displayName": "SmallRun",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Deploy the web apps you build with Claude to SmallRun and manage them: logs, rollbacks, who can open them.",
   "author": {
     "name": "SmallRun",
