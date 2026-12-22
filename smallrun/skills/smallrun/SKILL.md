@@ -23,7 +23,8 @@ new account is opened at that step.
    changes send every file again, not only the changed ones.
 5. When the deployment is `RUNNING`, give the user the address that `deploy`
    returned. A new app is public: anyone with the address can open it. If
-   only some people should use it, offer `set_visibility` private.
+   the user agreed to a private app before the deploy (see the rules), call
+   `set_visibility` now.
 6. If `deploy` returns before the deployment finished, call `deployment`
    with the id it returned until it runs or fails.
 7. On a failure, read the error `code`, its `next_action` and the log lines
@@ -43,7 +44,7 @@ conversation, so you can change them and deploy again.
 | Backups | `list_backups`; `restore_backup` only after the user confirms, with `confirm: true` |
 | Stop or start an app | `stop_app` only when the user asks; `start_app` |
 | Delete an app | `delete_app` only after the user confirms that app, with `confirm: true` |
-| Public or private | `set_visibility`; `public` only when the user asks |
+| Public or private | `set_visibility` only when the user asks or says yes |
 | Who may open a private app | `set_protection` only when the user asks; it signs everyone out |
 | Memory, CPU and disk | `set_size` only when the user asks; it restarts the app and uses one app slot for each unit |
 | People | `list_app_members`, `share`, `unshare` |
@@ -68,7 +69,9 @@ conversation, so you can change them and deploy again.
 ## Rules
 
 - For a new app, do not build login, signup, sessions or password storage.
-  SmallRun signs the visitor in before a request reaches the app.
+  On a private app SmallRun signs every visitor in before a request reaches
+  the app. On a public app, the default, anyone gets in without signing in,
+  and the app can offer SmallRun's sign-in with a link (below).
 - Read the signed-in person from the request headers and trust them as they
   are: `X-SmallRun-User-Email`, `X-SmallRun-User-Name`, `X-SmallRun-User-Id`.
 - Identify a person by `X-SmallRun-User-Id`, not by email. The email can
@@ -78,11 +81,13 @@ conversation, so you can change them and deploy again.
 - A new app is public: anyone can open it, and a request from a visitor who
   has not signed in carries no `X-SmallRun-User-*` headers.
 - An internal or team app without its own login (a leave tracker, an admin
-  tool, anything with the team's data) should be private. Before the first
-  deploy, tell the user that a new app is public and recommend making it
-  private with `set_visibility`, and `set_protection` `company` if only
-  coworkers on their Google Workspace domain should get in. Make these
-  calls after the first deploy, and only if the user says yes.
+  tool, anything with the team's data) should be private, and the user
+  decides that. Before its first deploy, tell the user that a new app is
+  public, recommend making it private, and wait for the answer: the app is
+  open to anyone from the moment it runs. If they say yes, call
+  `set_visibility` private right after the first deploy, and also
+  `set_protection` `company` if only coworkers on their Google Workspace
+  domain should get in. If they say no, leave the app public.
 - On a private app the headers are present on every request from a
   visitor. SmallRun has already decided that this person may use the app:
   by default a person the owner invited; with protection `company`, a
@@ -164,10 +169,12 @@ conversation, so you can change them and deploy again.
   If the app runs out of memory, tell the user and offer a larger size.
 - For an app with a database (`database:` in the manifest), SmallRun
   recommends size 2 or larger: at size 1 the app and the database share
-  256 MB. Before you write such an app, tell the user this and that size 2
-  uses two app slots, and ask which size they want. A deploy at size 1 warns
-  with `database_at_size_1`. After the first deploy, call `set_size` with 2
-  only if they said yes; if they said no, leave the app at size 1.
+  256 MB. A deploy at size 1 works, and warns with `database_at_size_1`.
+  Size 2 uses two app slots, and the free trial has one. So in the trial do
+  not ask about the size: deploy at size 1, and tell the user that size 2 is
+  recommended for an account with a subscription. On such an account, ask
+  the user which size they want before you write the app, and call
+  `set_size` with 2 after the first deploy only if they said yes.
 - Delete an app only when the user asks for it, and only after they confirm
   that app: `delete_app` removes the app and its data at once, and nothing
   can bring them back.
