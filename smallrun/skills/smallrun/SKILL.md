@@ -20,11 +20,12 @@ new account is opened at that step.
    to SmallRun, to build and run it".
 4. Call `deploy` with `app` and every file in `files`. Binary files go with
    `encoding: base64`. Each deploy replaces all of the app's files, so later
-   changes send every file again, not only the changed ones.
+   changes send every file again, not only the changed ones. For a new app
+   the user wants private (see the rules), add `visibility: private` to the
+   first deploy.
 5. When the deployment is `RUNNING`, give the user the address that `deploy`
-   returned. A new app is public: anyone with the address can open it. If
-   the user agreed to a private app before the deploy (see the rules), call
-   `set_visibility` now.
+   returned, and say who can open the app: a new app is public, open to
+   anyone with the address, unless you made it private.
 6. If `deploy` returns before the deployment finished, call `deployment`
    with the id it returned until it runs or fails.
 7. On a failure, read the error `code`, its `next_action` and the log lines
@@ -37,6 +38,7 @@ conversation, so you can change them and deploy again.
 
 | Task | Tool |
 |---|---|
+| Look something up | `docs`: a short summary with no arguments; `query` searches the documentation; `page` reads one page or section. Use it before you guess a manifest field, a limit or what an error means |
 | Deploy an app | `deploy`, then `deployment` while it builds |
 | See an app, or every app | `app_status`, `list_apps` |
 | Read the build and run output | `logs` |
@@ -82,12 +84,15 @@ conversation, so you can change them and deploy again.
   has not signed in carries no `X-SmallRun-User-*` headers.
 - An internal or team app without its own login (a leave tracker, an admin
   tool, anything with the team's data) should be private, and the user
-  decides that. Before its first deploy, tell the user that a new app is
-  public, recommend making it private, and wait for the answer: the app is
-  open to anyone from the moment it runs. If they say yes, call
-  `set_visibility` private right after the first deploy, and also
-  `set_protection` `company` if only coworkers on their Google Workspace
-  domain should get in. If they say no, leave the app public.
+  decides that. If they already said who may open it, do not ask again.
+  Otherwise, before its first deploy, tell the user that a new app is
+  public, recommend making it private, and wait for the answer. If they want
+  it private, call `deploy` with `visibility: private` the first time: the
+  app is then never public. Also call `set_protection` `company` after it if
+  only coworkers on their Google Workspace domain should get in. If they say
+  no, deploy without `visibility`. It does not change an app that exists:
+  when the two differ, the deploy fails with `visibility_differs`. For that,
+  call `set_visibility`.
 - On a private app the headers are present on every request from a
   visitor. SmallRun has already decided that this person may use the app:
   by default a person the owner invited; with protection `company`, a
@@ -96,6 +101,11 @@ conversation, so you can change them and deploy again.
 - With protection `password` anyone with the app's password gets in and the
   headers are never present. Use it only when the user asks for a shared
   password and the app does not need to know who is who.
+- With protection `ip` anyone from the IP addresses the user listed gets in
+  and the headers are never present. Use it only when the user asks for it and
+  gives the public IPv4 addresses: call `set_protection` with them in
+  `allowed_ips`. The list replaces the one before, which `app_status` shows.
+  Never guess an address or use your own.
 - On a public app the headers are present only for a signed-in visitor.
   Treat a request without `X-SmallRun-User-Id` as anonymous. To sign a
   visitor in, link to the path `/.smallrun/login`, with the page to come
@@ -107,11 +117,23 @@ conversation, so you can change them and deploy again.
   public, so visitors do not sign in twice. Make a private app public only
   after the user says yes.
 - Keep data in SQLite or in files, anywhere the app likes: every file the
-  app writes is kept across restarts and deploys. Or declare
+  app writes is kept across restarts and deploys, except in `/tmp` and
+  `/run`, which a restart empties. Or declare
   `database: postgres`, `database: mysql` or `database: mongodb` in the
-  manifest and read `DATABASE_URL` (also `MONGODB_URL` for MongoDB). For a
+  manifest and read `DATABASE_URL` (also `MONGODB_URL` for MongoDB). `mysql`
+  is served by MariaDB, and `mongodb` by FerretDB. For a
   Redis cache, queue or session store, declare `cache: valkey` and read
   `REDIS_URL`.
+- A secret reaches the app as an environment variable of its own name, also
+  without a line in `env:`. It can be set only once the app exists, so let
+  the app start without it: deploy, have the user enter the secret, then
+  deploy again. A process that already runs keeps the old value.
+- If the deployment warns `env_file_deployed`, the files held an environment
+  file and the app has it now. Tell the user, and offer to move its values
+  to secrets. The deployment is not stopped.
+- If the answer of a deploy lists `shadowed_paths`, the app changed those
+  files at run time and still sees its own copies, not the new ones from the
+  deploy. Tell the user which files.
 - If the app expects database variables other than `DATABASE_URL`, map them
   in the manifest's `env:`. A value is written like a secret: the word
   `database` or `cache`, a dot and the value's name, such as `password`,
